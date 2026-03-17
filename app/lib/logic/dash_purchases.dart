@@ -10,10 +10,6 @@ import 'dash_counter.dart';
 class DashPurchases extends ChangeNotifier {
   DashCounter counter;
   StoreState storeState = StoreState.available;
-
-  // Teaching note:
-  // step-00 intentionally uses mock products so you can explain the UI/state
-  // flow before wiring Google Play Billing in later branches.
   List<PurchasableProduct> products = [
     PurchasableProduct(
       'Spring is in the air',
