@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../constants.dart';
 import '../main.dart';
 import '../model/purchasable_product.dart';
 import '../model/store_state.dart';
@@ -11,22 +12,12 @@ import 'dash_counter.dart';
 
 class DashPurchases extends ChangeNotifier {
   DashCounter counter;
-  StoreState storeState = StoreState.notAvailable;
+  StoreState storeState = StoreState.loading;
   late StreamSubscription<List<PurchaseDetails>> _subscription;
-  List<PurchasableProduct> products = [
-    PurchasableProduct(
-      'Spring is in the air',
-      'Many dashes flying out from their nests',
-      '\$0.99',
-    ),
-    PurchasableProduct(
-      'Jet engine',
-      'Doubles you clicks per second for a day',
-      '\$1.99',
-    ),
-  ];
+  List<PurchasableProduct> products = [];
 
-  bool get beautifiedDash => false;
+  bool get beautifiedDash => _beautifiedDashUpgrade;
+  bool _beautifiedDashUpgrade = false;
 
   final iapConnection = IAPConnection.instance;
 
@@ -37,6 +28,27 @@ class DashPurchases extends ChangeNotifier {
       onDone: _updateStreamOnDone,
       onError: _updateStreamOnError,
     );
+    loadPurchases();
+  }
+
+  Future<void> loadPurchases() async {
+    final available = await iapConnection.isAvailable();
+    if (!available) {
+      storeState = StoreState.notAvailable;
+      notifyListeners();
+      return;
+    }
+    const ids = <String>{
+      storeKeyConsumable,
+      storeKeySubscription,
+      storeKeyUpgrade,
+    };
+    final response = await iapConnection.queryProductDetails(ids);
+    products = response.productDetails
+        .map((e) => PurchasableProduct(e))
+        .toList();
+    storeState = StoreState.available;
+    notifyListeners();
   }
 
   @override
@@ -46,18 +58,45 @@ class DashPurchases extends ChangeNotifier {
   }
 
   Future<void> buy(PurchasableProduct product) async {
-    product.status = ProductStatus.pending;
-    notifyListeners();
-    await Future<void>.delayed(const Duration(seconds: 5));
-    product.status = ProductStatus.purchased;
-    notifyListeners();
-    await Future<void>.delayed(const Duration(seconds: 5));
-    product.status = ProductStatus.purchasable;
+    final purchaseParam = PurchaseParam(productDetails: product.productDetails);
+    switch (product.id) {
+      case storeKeyConsumable:
+        await iapConnection.buyConsumable(purchaseParam: purchaseParam);
+      case storeKeySubscription:
+      case storeKeyUpgrade:
+        await iapConnection.buyNonConsumable(purchaseParam: purchaseParam);
+      default:
+        throw ArgumentError.value(
+          product.productDetails,
+          '${product.id} is not a known product',
+        );
+    }
+  }
+
+  Future<void> _onPurchaseUpdate(
+    List<PurchaseDetails> purchaseDetailsList,
+  ) async {
+    for (var purchaseDetails in purchaseDetailsList) {
+      await _handlePurchase(purchaseDetails);
+    }
     notifyListeners();
   }
 
-  void _onPurchaseUpdate(List<PurchaseDetails> purchaseDetailsList) {
-    // Handle purchases here
+  Future<void> _handlePurchase(PurchaseDetails purchaseDetails) async {
+    if (purchaseDetails.status == PurchaseStatus.purchased) {
+      switch (purchaseDetails.productID) {
+        case storeKeySubscription:
+          counter.applyPaidMultiplier();
+        case storeKeyConsumable:
+          counter.addBoughtDashes(2000);
+        case storeKeyUpgrade:
+          _beautifiedDashUpgrade = true;
+      }
+    }
+
+    if (purchaseDetails.pendingCompletePurchase) {
+      await iapConnection.completePurchase(purchaseDetails);
+    }
   }
 
   void _updateStreamOnDone() {
