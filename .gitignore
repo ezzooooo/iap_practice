@@ -1,0 +1,5 @@
+docs/
+**/*_lecture.md
+**/LECTURE*.md
+app/pubspec.lock
+dart-backend/pubspec.lock
