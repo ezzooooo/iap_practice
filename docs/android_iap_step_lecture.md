@@ -34,6 +34,12 @@
 - `DashPurchases`는 현재 mock 데이터와 fake 구매 흐름만 가진다.
 - `PurchasePage`는 UI, `DashPurchases`는 결제 상태, `IAPRepo`는 과거 구매 조회 역할을 가진다.
 
+### 직접 작성할 코드
+
+- 이 단계는 거의 작성보다 구조 파악이 목적이다.
+- `DashPurchases.buy()`가 현재는 mock 구현이라는 점만 분명히 짚는다.
+- 다음 단계에서 어떤 의존성과 스트림이 들어올지 예고한다.
+
 ### 스크립트
 
 “먼저 앱 구조를 보겠습니다. 지금은 실제 결제창을 띄우지 않고, 구매 상태가 `pending -> purchased -> purchasable`로 바뀌는 모의 흐름만 들어 있습니다. 이 단계에서는 수강생이 결제 UI와 상태 관리 책임이 어디에 있는지 이해하는 것이 중요합니다.”
@@ -59,6 +65,11 @@
 
 - 인앱 결제는 Flutter 코드만 추가한다고 끝나지 않는다.
 - 패키지를 추가해도 Play Console 상품이 없으면 상품 조회는 비어 있게 된다.
+
+### 직접 작성할 코드
+
+- `app/pubspec.yaml`에 `in_app_purchase` 의존성을 추가한다.
+- 테스트 코드에서 필요한 경우 `in_app_purchase_platform_interface` dev dependency도 같이 설명한다.
 
 ### 스크립트
 
@@ -118,6 +129,13 @@
 - 앱은 실행 중 언제든 결제 결과를 다시 받을 수 있다.
 - `purchaseStream.listen(...)`을 생성자에서 열고, `dispose`에서 닫는 패턴이 중요하다.
 
+### 직접 작성할 코드
+
+- `DashPurchases`에 `purchaseStream` 구독 필드를 추가한다.
+- 생성자에서 `iapConnection.purchaseStream.listen(...)`을 연결한다.
+- `onDone`, `onError`, `dispose` 처리 코드를 추가한다.
+- 필요하면 `main.dart`에서 provider 생성부가 바뀌는 지점도 같이 설명한다.
+
 ### 스크립트
 
 “실제 결제 기능에서 가장 중요한 것은 구매 버튼이 아니라 `purchaseStream`입니다. 사용자가 결제를 완료하면 결과가 비동기로 들어오고, 앱은 이 스트림을 계속 듣고 있어야 합니다. 그래서 이 단계에서 먼저 스트림 구독 구조를 잡습니다.”
@@ -148,6 +166,13 @@
 - 상품 ID는 코드와 Play Console이 정확히 일치해야 한다.
 - 소비형은 `buyConsumable`, 비소비형/구독은 `buyNonConsumable`을 쓴다.
 - `pendingCompletePurchase`가 true면 `completePurchase()`를 호출해야 한다.
+
+### 직접 작성할 코드
+
+- `PurchasableProduct`를 `ProductDetails` 기반 모델로 바꾼다.
+- `loadPurchases()`를 만들어 스토어 사용 가능 여부와 상품 조회를 구현한다.
+- `buy()`에서 상품 유형별 구매 메서드를 분기한다.
+- `_handlePurchase()`에서 `PurchaseStatus.purchased` 처리와 `completePurchase()`를 추가한다.
 
 ### 스크립트
 
@@ -183,6 +208,14 @@
 - 서버는 Google Play Developer API를 호출해 토큰 진위를 확인한다.
 - 검증 성공 후에만 로컬 혜택을 반영해야 한다.
 
+### 직접 작성할 코드
+
+- 앱 쪽 `DashPurchases`에 `_verifyPurchase()` HTTP 호출을 추가한다.
+- `FirebaseNotifier`에서 현재 로그인 사용자 접근자를 제공한다.
+- `PurchasePage`에서 로그인 여부에 따라 구매 화면 진입을 제어한다.
+- 백엔드에 `/verifypurchase` endpoint를 추가한다.
+- `PurchaseHandler`, `GooglePlayPurchaseHandler`, `products.dart`를 만들어 검증 구조를 분리한다.
+
 ### 스크립트
 
 “실무에서 가장 중요한 보안 포인트는 앱이 결제를 최종 판정하지 않는다는 점입니다. 앱은 영수증 데이터를 서버로 보내고, 서버가 Google Play에 다시 물어본 뒤 유효한 결제일 때만 혜택을 지급합니다.”
@@ -217,6 +250,13 @@
 - 그래서 백엔드가 RTDN을 받아서 DB를 최신 상태로 유지해야 한다.
 - 코드랩은 Pub/Sub 메시지를 polling 해서 처리하는 구조를 보여준다.
 - 앱은 `IAPRepo`를 통해 서버에 반영된 구매 이력을 다시 읽는다.
+
+### 직접 작성할 코드
+
+- 앱 쪽 `DashPurchases`에 `IAPRepo` 연동을 추가한다.
+- 과거 구매 이력을 바탕으로 구독/업그레이드 상태를 복원하는 로직을 넣는다.
+- 서버 쪽 `GooglePlayPurchaseHandler`에 Pub/Sub polling과 ack 처리를 추가한다.
+- `server.dart`에서 Pub/Sub client를 생성하고 핸들러에 주입한다.
 
 ### 스크립트
 
