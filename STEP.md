@@ -1,11 +1,11 @@
 # Step 10
 
-이 브랜치는 구매 검증을 서버로 넘기는 단계다.
+이 단계에서는 구매 검증을 서버 쪽으로 넘기는 흐름을 붙여 봅니다.
 
 ## 목표
 
-- 앱이 직접 결제를 신뢰하지 않도록 만든다.
-- `/verifypurchase` endpoint를 통해 서버 검증을 붙인다.
+- 앱이 직접 결제 결과를 믿지 않도록 구조를 바꿔 봅니다.
+- `/verifypurchase` endpoint를 통해 서버 검증을 연결해 봅니다.
 
 ## 집중해서 볼 파일
 
@@ -18,16 +18,16 @@
 
 ## 이번 단계에서 중요한 것
 
-- 앱은 구매 토큰을 받는 곳이고, 서버는 진위를 판단하는 곳이다.
-- 앱은 `source`, `productId`, `verificationData`, `userId`를 서버에 보낸다.
-- 서버는 Google Play Developer API를 호출해 결제를 검증한다.
-- 검증 성공 후에만 혜택을 적용해야 한다.
+- 앱은 구매 토큰을 받는 역할을 하고, 서버는 그 토큰의 진위를 판단하는 역할을 해요.
+- 앱은 `source`, `productId`, `verificationData`, `userId`를 서버로 보냅니다.
+- 서버는 Google Play Developer API를 호출해서 결제를 검증합니다.
+- 검증이 끝난 뒤에만 혜택을 적용하는 흐름이 중요해요.
 
 ## 해볼 것
 
-- `_verifyPurchase()`가 어디서 호출되는지 확인한다.
-- `server.dart`에서 `/verifypurchase` 흐름을 따라가 본다.
-- `GooglePlayPurchaseHandler`가 어떤 API를 호출하는지 읽어본다.
+- `_verifyPurchase()`가 어디서 호출되는지 먼저 확인해 보세요.
+- `server.dart`에서 `/verifypurchase` 흐름을 차근차근 따라가 보면 좋습니다.
+- `GooglePlayPurchaseHandler`가 어떤 API를 호출하는지도 함께 읽어보세요.
 
 ## 코드 외 세팅
 
