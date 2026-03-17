@@ -78,7 +78,10 @@ class _MyHomePageState extends State<MyHomePage> {
           create: (context) => IAPRepo(context.read<FirebaseNotifier>()),
         ),
         ChangeNotifierProvider<DashPurchases>(
-          create: (context) => DashPurchases(context.read<DashCounter>()),
+          create: (context) => DashPurchases(
+            context.read<DashCounter>(),
+            context.read<FirebaseNotifier>(),
+          ),
           lazy: false,
         ),
       ],

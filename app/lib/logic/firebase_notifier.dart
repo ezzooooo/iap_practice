@@ -41,6 +41,8 @@ class FirebaseNotifier extends ChangeNotifier {
     return FirebaseFirestore.instance;
   }
 
+  User? get user => FirebaseAuth.instance.currentUser;
+
   Future<void> load() async {
     _log.info('Starting Firebase initialization');
     try {
