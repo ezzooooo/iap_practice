@@ -1,6 +1,6 @@
 # Android IAP Codelab Repo
 
-Flutter in-app purchases 코드랩을 Android 실습용 브랜치로 정리한 저장소다.
+Flutter in-app purchases 코드랩을 Android 실습 흐름에 맞게 브랜치별로 정리해 둔 저장소예요.
 
 ## Branch Order
 
@@ -15,15 +15,15 @@ Flutter in-app purchases 코드랩을 Android 실습용 브랜치로 정리한 �
 ## How To Use
 
 1. `git checkout codex/step-00`
-2. 루트의 `STEP.md`를 읽는다.
-3. 안내된 파일을 기준으로 실습을 진행한다.
-4. 다음 단계로 넘어갈 때 다음 브랜치로 checkout 한다.
+2. 루트의 `STEP.md`를 먼저 읽어보세요.
+3. 거기에 적힌 파일과 포인트를 기준으로 실습을 진행하면 됩니다.
+4. 다음 단계로 넘어갈 때는 다음 브랜치로 checkout 해서 이어가면 돼요.
 
 ## Layout
 
-- `app/`: Flutter 앱
-- `dart-backend/`: 구매 검증/동기화용 Dart 서버
-- `STEP.md`: 현재 브랜치에서 집중할 작업 안내
+- `app/`: Flutter 앱이 들어 있는 폴더예요.
+- `dart-backend/`: 구매 검증과 동기화를 담당하는 Dart 서버예요.
+- `STEP.md`: 현재 브랜치에서 어디를 보면 좋은지 정리한 안내 파일이에요.
 
 ## Diff Examples
 
