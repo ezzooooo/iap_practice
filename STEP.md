@@ -1,0 +1,42 @@
+# Step 11
+
+이 브랜치는 구매 이력과 구독 상태를 지속적으로 동기화하는 단계다.
+
+## 목표
+
+- 서버에서 구매 이력을 최신 상태로 유지한다.
+- 앱이 서버의 구매 이력을 다시 읽어 UI 상태를 복원하게 만든다.
+
+## 집중해서 볼 파일
+
+- `app/lib/main.dart`
+- `app/lib/logic/dash_purchases.dart`
+- `dart-backend/bin/server.dart`
+- `dart-backend/lib/google_play_purchase_handler.dart`
+- `dart-backend/lib/app_store_purchase_handler.dart`
+
+## 이번 단계에서 중요한 것
+
+- 앱이 꺼져 있어도 구독 갱신/만료는 계속 발생한다.
+- 그래서 서버가 스토어 이벤트를 받아 DB를 갱신해야 한다.
+- 앱은 `IAPRepo`를 통해 서버에 저장된 구매 상태를 다시 읽는다.
+- Google Play 쪽은 Pub/Sub 메시지를 받아 처리한다.
+
+## 해볼 것
+
+- `DashPurchases`가 `IAPRepo`와 어떻게 연결되는지 확인한다.
+- `GooglePlayPurchaseHandler`의 Pub/Sub polling 흐름을 읽어본다.
+- 서버 갱신 결과가 앱 상태에 어떻게 반영되는지 따라가 본다.
+
+## 코드 외 세팅
+
+- Google Cloud Pub/Sub topic 생성
+- Play Console monetization 설정에서 topic 연결
+- Pub/Sub 게시 권한 부여
+
+## 다음 단계
+
+```bash
+git checkout codex/complete
+git diff codex/step-11..codex/complete
+```
